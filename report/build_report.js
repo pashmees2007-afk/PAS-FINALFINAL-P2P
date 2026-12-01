@@ -74,7 +74,7 @@ const cover = [
     ["Rohan Rangapure", "13", "1251050187", "rohan.1251050187@vit.edu", "9175137508"], ["Sanchali Patil", "19", "1251050234", "sanchali.1251050234@vit.edu", "9588418580"]]),
   new Paragraph({ spacing: { after: 240 }, children: [] }),
   center("Department / Class: Department of CSE (IoT, CSBT), Second Year B.Tech", 24, { bold: false, after: 60 }),
-  center("Guide Name: Prof. ____________________", 24, { after: 60 }),
+  center("Guide Name: Prof. Pallavi Rege", 24, { after: 60 }),
   center("Institute: Vishwakarma Institute of Technology, Pune", 24, { bold: false, after: 60 }),
   center("Academic Year: 2026-2027 (SEM-I)", 24, { bold: false, after: 200 }),
   new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: "Project repository: ", size: 22 }), new ExternalHyperlink({ link: REPO, children: [new TextRun({ text: REPO, style: "Hyperlink", size: 22 })] })] }),
@@ -84,7 +84,7 @@ const cover = [
 const ack = [
   H1("Acknowledgment"),
   P(`We would like to express our sincere gratitude to everyone who supported us in completing this course project, **${TITLE}**.`),
-  P("First and foremost, we thank our guide for her constant guidance and feedback throughout the project. Her advice to keep only the concepts that actually changed a decision, rather than listing every topic in the syllabus, shaped the final form of this report."),
+  P("First and foremost, we thank our guide, **Prof. Pallavi Rege**, for her constant guidance and feedback throughout the project. Her advice to keep only the concepts that actually changed a decision, rather than listing every topic in the syllabus, shaped the final form of this report."),
   P("We are grateful to the Head of the Department of CSE (IoT, CSBT) and to all the faculty members of the department for giving us the chance to apply Probability and Statistics to a real problem from our own EDI project. We also thank **Vishwakarma Institute of Technology, Pune**, for the computing and library facilities that made this work possible."),
   P("We thank the Council on Energy, Environment and Water (CEEW) and the Initiative for Sustainable Energy Policy (ISEP) for publishing their smart-meter data and the India Residential Energy Survey on Harvard Dataverse, and Open-Meteo for its free historical weather archive. Without this open data the project could not have been done on real Indian homes."),
   P("Finally, we thank each other for the teamwork, and our families and friends for their patience and support."),
