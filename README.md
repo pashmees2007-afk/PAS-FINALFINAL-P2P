@@ -47,3 +47,8 @@ The committed processed tables were built by a streaming pass in the browser tha
 
 `presentation/PAS_Course_Project.pptx` is a 16-slide deck for the course project. Rebuild it with
 `node presentation/build_ppt.js` (needs `pptxgenjs`; set `PPTX_SKILL` to the pptx skill folder for the theme helper).
+
+## Report
+
+`report/PAS_CP_Report_Consumer_Energy.docx` is the course project report, in the department's CP report format.
+Rebuild it with `python3 report/make_figures.py` (needs matplotlib) and then `node report/build_report.js` (needs `docx`).
