@@ -2,12 +2,12 @@ import pandas as pd, numpy as np, json
 from scipy import stats
 import pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-D=str(ROOT/'data'/'processed')+'/'
+D=str(ROOT/'data'/'clean')+'/'
 OUT=str(ROOT/'results')+'/'
 md=pd.read_csv(D+'meter_day.csv'); ch=pd.read_csv(D+'city_hour.csv'); pr=pd.read_csv(D+'profile.csv'); od=pd.read_csv(D+'outage_dur.csv')
 wd=pd.read_csv(D+'weather_daily.csv'); wh=pd.read_csv(D+'weather_hourly.csv')
 md['city']=np.where(md.meter.str.startswith('M'),'Mathura','Bareilly'); md['date']=pd.to_datetime(md.date)
-wd['city']=wd.city.map({0:'Mathura',1:'Bareilly'}); wd['date']=pd.to_datetime(wd.date)
+wd['city']=wd.city.replace({0:'Mathura',1:'Bareilly'}); wd['date']=pd.to_datetime(wd.date)
 md=md.merge(wd,on=['city','date'],how='left')
 md['wk']=md.date.dt.dayofweek>=5; md['month']=md.date.dt.month
 md['season']=md.month.map(lambda m:'Winter' if m in(12,1,2) else 'Summer' if m in(3,4,5,6) else 'Monsoon' if m in(7,8,9) else 'Post-monsoon')
@@ -28,8 +28,8 @@ R['ci_daily']={c:dict(mean=x.mean(),lo=stats.t.interval(.95,len(x)-1,x.mean(),st
 # per-meter means (independent units) CI
 pm=full.groupby('meter').kwh.mean(); R['ci_meter_means']=dict(n=len(pm),mean=pm.mean(),sd=pm.std(),ci=stats.t.interval(.95,len(pm)-1,pm.mean(),stats.sem(pm)))
 # 2 hourly profile
-ch['city']=ch.city.map({'M':'Mathura','B':'Bareilly'}); ch['per']=ch.kwh/ch.nm
-wh['city']=wh.city.map({0:'Mathura',1:'Bareilly'}); ch=ch.merge(wh.rename(columns={'i':'hi'}),on=['city','hi'],how='left')
+ch['city']=ch.city.replace({'M':'Mathura','B':'Bareilly'}); ch['per']=ch.kwh/ch.nm
+wh['city']=wh.city.replace({0:'Mathura',1:'Bareilly'}); ch=ch.merge(wh.rename(columns={'i':'hi'}),on=['city','hi'],how='left')
 t0=pd.Timestamp('2019-05-01'); ch['ts']=t0+pd.to_timedelta(ch.hi,unit='h'); ch['hour']=ch.ts.dt.hour
 ch=ch[ch.nm>=10]
 prof=ch.groupby(['city','hour']).per.mean().unstack(0); R['hour_profile']={c:prof[c].round(4).tolist() for c in prof}

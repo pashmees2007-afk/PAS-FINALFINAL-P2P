@@ -11,7 +11,7 @@ This is the Probability & Statistics (PAS) course project for the EDI P2P solar-
 | CEEW & ISEP, [India Residential Energy Survey 2020](https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/U8NYUP) | 14,851 households in 21 states, including Delhi, Mumbai, Bengaluru, Hyderabad, Pune, Kolkata, Chennai and Surat | 54 columns kept |
 | [Open-Meteo archive](https://open-meteo.com/) (ERA5) | Hourly temperature, humidity, cloud and irradiance for Mathura and Bareilly | 43,920 hours |
 
-The raw files are not in the repo because they are too large. `data/processed/` holds the reduced tables every test runs on (about 7 MB).
+The raw files are not in the repo because they are too large. `data/processed/` holds the reduced tables. `data/clean/` holds the cleaned versions, sorted by date; every test runs on these. `data/clean/CLEANING_LOG.md` lists what was removed or flagged.
 
 ## The 12 parameters
 1. Daily consumption (kWh) · 2. Hour of day · 3. Weekday vs weekend · 4. Air temperature (cooling degrees) · 5. Humidity · 6. Solar irradiance · 7. Season · 8. Power-cut frequency · 9. Power-cut duration · 10. Supply voltage · 11. Household size & appliances · 12. Income, state & metro city
@@ -36,6 +36,7 @@ pip install pandas numpy scipy
 python scripts/fetch_data.py        # downloads raw data into data/raw/ (about 1 GB)
 python scripts/build_processed.py   # rebuilds data/processed/ from the raw files
 python scripts/extract_ires.py
+python scripts/clean_data.py       # cleans and sorts by date -> data/clean/
 python analysis/meter_tests.py      # writes results/meter_results.json
 python analysis/ires_tests.py       # writes results/ires_results.json
 python dashboard/build_dashboard.py # writes dashboard/index.html

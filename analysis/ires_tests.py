@@ -2,7 +2,7 @@ import pandas as pd, numpy as np, json
 from scipy import stats
 import pathlib
 ROOT=pathlib.Path(__file__).resolve().parents[1]
-D=str(ROOT/'data'/'processed')+'/'
+D=str(ROOT/'data'/'clean')+'/'
 OUT=str(ROOT/'results')+'/'
 d=pd.read_csv(D+'ires.csv')
 d['urban']=d.q103_survey_type.eq(2)
