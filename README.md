@@ -42,3 +42,8 @@ python analysis/ires_tests.py       # writes results/ires_results.json
 python dashboard/build_dashboard.py # writes dashboard/index.html
 ```
 The committed processed tables were built by a streaming pass in the browser that uses the same rules as `build_processed.py`: a full day has at least 440 of 480 readings, and an outage is a reading with voltage at or below 50 V.
+
+## Presentation
+
+`presentation/PAS_Course_Project.pptx` is a 16-slide deck for the course project. Rebuild it with
+`node presentation/build_ppt.js` (needs `pptxgenjs`; set `PPTX_SKILL` to the pptx skill folder for the theme helper).
