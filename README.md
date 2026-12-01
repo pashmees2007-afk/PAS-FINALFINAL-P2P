@@ -4,6 +4,40 @@ This is the Probability & Statistics (PAS) course project for the EDI P2P solar-
 
 **Dashboard:** open `dashboard/index.html` in a browser. It is self-contained and works offline.
 
+## Dashboard screenshots
+
+**Overview and the average home hour by hour**
+
+![Overview and the average home hour by hour](docs/screenshots/01_overview.png)
+
+**The 12 factors and what we found**
+
+![The 12 factors and what we found](docs/screenshots/02_factors.png)
+
+**Hotter days mean more electricity (correlation and regression)**
+
+![Hotter days mean more electricity (correlation and regression)](docs/screenshots/03_temperature.png)
+
+**Weekends look like weekdays (paired t-test)**
+
+![Weekends look like weekdays (paired t-test)](docs/screenshots/04_weekend.png)
+
+**Season and time of day matter, the city does not (one-way ANOVA)**
+
+![Season and time of day matter, the city does not (one-way ANOVA)](docs/screenshots/05_anova.png)
+
+**Power cuts come in bunches (Poisson and χ² goodness of fit)**
+
+![Power cuts come in bunches (Poisson and χ² goodness of fit)](docs/screenshots/06_power_cuts.png)
+
+**The PAS concepts that changed the prediction layer**
+
+![The PAS concepts that changed the prediction layer](docs/screenshots/07_concepts.png)
+
+**Changes we are making to the EDI prediction layer**
+
+![Changes we are making to the EDI prediction layer](docs/screenshots/08_changes.png)
+
 ## Data (all public)
 | Source | What | Size |
 |---|---|---|
@@ -17,18 +51,19 @@ The raw files are not in the repo because they are too large. `data/processed/` 
 1. Daily consumption (kWh) · 2. Hour of day · 3. Weekday vs weekend · 4. Air temperature (cooling degrees) · 5. Humidity · 6. Solar irradiance · 7. Season · 8. Power-cut frequency · 9. Power-cut duration · 10. Supply voltage · 11. Household size & appliances · 12. Income, state & metro city
 
 ## PAS concepts used
-- **Unit I:** mean, median, mode, SD, CV, IQR, Pearson skewness, kurtosis, histogram, box plot, bar chart
-- **Unit II:** relative-frequency probability, conditional probability and Bayes, Binomial, Poisson, Exponential (memoryless property), discrete uniform
-- **Unit III:** Normal distribution, z-scores, tail areas, Normal approximation to the Binomial, one-sample Z-test
-- **Unit IV:** confidence intervals, one-sample and paired t-tests, χ² goodness of fit, χ² independence, one-way ANOVA, Pearson and Spearman correlation, simple and multiple regression
+We kept only the five concepts that changed a decision in the prediction layer:
+- **Descriptive statistics (Unit I):** daily use is skewed (mean 8.4, median 5.9 kWh), so the forecaster keeps P10/P50/P90 output.
+- **Correlation and regression (Unit IV):** heat above 24 °C becomes the main weather input; humidity is added; weekend is dropped.
+- **Paired t-test (Unit IV):** no weekend effect, so the +22% weekend boost in `datagen.py` is removed.
+- **One-way ANOVA (Unit IV):** season, hour and state matter, city does not. Storage targets 6 to 11 PM; state-level starting values.
+- **Poisson and exponential with χ² goodness of fit (Units II, IV):** both rejected for power cuts, so outage days get a flag and backup is sized for long cuts.
 
 ## Headline results
 - Temperature is the main driver: r = 0.79, and cooling degrees above 24 °C explain 74% of daily variation. A 6-input regression reaches R² = 0.86.
 - There is **no weekend effect** (paired t, p = 0.27). The +22% weekend term in `datagen.py` should be removed.
 - Season (ANOVA F = 25.3) and hour of day (F = 290) matter. Demand peaks at 21:00 to 23:00, after the solar window.
 - Power cuts are over-dispersed rather than Poisson (variance = 2.5 × mean). Cut durations are not exponential and have planned 60 and 90 minute spikes.
-- Mean supply voltage is 243 V against a 230 V nominal (Z = 176), and 29% of readings are above +10%.
-- State explains 38% of the variation in log monthly bills (ANOVA F = 293). AC ownership depends on income (χ² = 790, V = 0.25), and AC use is concentrated at night.
+- State explains 38% of the variation in log monthly bills (ANOVA F = 293).
 
 ## Reproduce
 ```bash
