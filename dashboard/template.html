@@ -1,0 +1,282 @@
+<title>Indian Household Power Tests</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a statistics report for a review panel
+   IDEA a survey sheet of India's grid: findings as map legend, each test a numbered survey plate
+   PICTURE the 24-hour load curve of 84 real UP homes against the solar window
+   COLOUR land #fbfbf2 ground, ink #13242e, magenta #d6127e lead, contour brown #a8551b support, sea #bfe3ee fields
+   TYPE Overpass 800 display + Overpass text
+   LAYOUT laptop: title + figures left, load curve right; phone: title, curve, figures */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--ink:light-dark(#13242e,#e6eef0);--mute:light-dark(#53636b,#9fb2b9);--lead:light-dark(#d6127e,#ff4fa8);--sup:light-dark(#a8551b,#e39a5c);--sea:light-dark(#bfe3ee,#173847);--rule:light-dark(#d9ddd0,#24414e);--card:light-dark(#ffffff,#112631);--ok:light-dark(#1d7a46,#5fd398)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea)}
+h1{font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px;font-weight:800}
+h2{font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:-.015em;margin:0 0 8px;font-weight:800}
+h3{font-size:18px;margin:0 0 4px;font-weight:800;line-height:1.25}
+p{margin:0 0 10px;max-width:68ch}
+.lede{font-size:18px;color:var(--mute)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:stretch}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px;margin-top:22px}
+.fig-n{font-size:clamp(26px,3vw,36px);font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.fig-l{font-size:14px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:16px}
+.chart{position:relative;min-height:300px}
+.chart>svg{position:absolute;inset:0;width:100%;height:100%}
+.tall{min-height:380px}
+svg text{font:13px Overpass,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--card);stroke-width:3px}
+svg .lab{fill:var(--ink);font-weight:600}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:14px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.params{display:grid;grid-template-columns:repeat(auto-fit,minmax(17em,1fr));gap:12px;margin-top:18px}
+.param{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px}
+.param b{display:block;font-size:16px}
+.param small{display:block;color:var(--mute);font-size:14px;line-height:1.4;margin-top:4px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:20px;margin-top:8px;border:1px solid currentColor}
+.keep{color:var(--ok)}.drop{color:var(--lead)}.add{color:var(--sup)}
+.test{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:26px;padding-block:26px;border-top:1px solid var(--rule)}
+.verdict{font-size:15px;line-height:1.5}
+.verdict dt{font-weight:800;margin-top:8px}
+.verdict dd{margin:0;color:var(--ink)}
+.concept{display:inline-block;font-size:13px;font-weight:600;color:var(--sup);margin-bottom:6px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-weight:800;font-size:13px;color:var(--mute)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rej{color:var(--lead);font-weight:700}.acc{color:var(--ok);font-weight:700}
+.units{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:16px;margin-top:14px}
+.units ul{margin:6px 0 0;padding-left:18px;font-size:15px}
+.units li{margin-bottom:4px}
+.rec{counter-reset:r;list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(19em,1fr));gap:12px}
+.rec li{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--lead);border-radius:8px;padding:12px 14px;font-size:15px}
+.foot{font-size:14px;color:var(--mute)}
+a{color:var(--lead)}
+@media(max-width:860px){.hero,.test,.grid2{grid-template-columns:minmax(0,1fr)}.grid3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}}
+</style>
+
+<header class="band"><div class="wrap hero">
+ <div>
+  <h1>Heat, not the weekend, drives what Indian homes draw</h1>
+  <p class="lede">Probability and statistics tests on 21.4 million real smart-meter readings from Uttar Pradesh and a 21-state household survey, chosen to check every input the EDI predictive layer relies on.</p>
+  <div class="figs" id="figs"></div>
+ </div>
+ <div class="panel"><h3>Average home, by hour of day (kW)</h3><div class="chart tall" id="c-hero"></div>
+  <div class="key"><span><i style="background:var(--lead)"></i>Mathura</span><span><i style="background:var(--sup)"></i>Bareilly</span><span><i style="background:var(--sea);height:10px"></i>Solar window 10:00–16:00</span></div></div>
+</div></header>
+
+<section class="band sea"><div class="wrap">
+ <h2>The 12 parameters tested</h2>
+ <p>Each one is an input the forecaster in <code>src/forecast.py</code> or the synthetic generator in <code>src/datagen.py</code> already uses or assumes. The tag says what the tests imply for the predictive layer.</p>
+ <div class="params" id="params"></div>
+</div></section>
+
+<main class="band"><div class="wrap" id="tests"></div></main>
+
+<section class="band sea"><div class="wrap">
+ <h2>Every test at a glance</h2>
+ <p>All tests at α = 0.05. With tens of thousands of observations almost any difference is "significant", so the effect size column matters as much as p.</p>
+ <div class="scroll"><table class="stack" id="summary"><thead><tr><th>#</th><th>Test (unit)</th><th>H₀</th><th class="n">Statistic</th><th class="n">p-value</th><th>Decision</th><th>Effect</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+ <h2>PAS concepts used, by unit</h2>
+ <p>Only the concepts that fit the data were used. Each is linked to the plate where it appears.</p>
+ <div class="units" id="units"></div>
+</div></section>
+
+<section class="band sea"><div class="wrap">
+ <h2>What this changes in the EDI predictive layer</h2>
+ <ol class="rec" id="recs"></ol>
+</div></section>
+
+<footer class="band"><div class="wrap foot">
+ <p><b>Data.</b> CEEW, <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH">High frequency smart meter data, Mathura and Bareilly</a> (84 homes with usable data, 3-minute readings, May 2019 to Oct 2021). CEEW and ISEP, <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/U8NYUP">India Residential Energy Survey 2020</a> (14,851 households, 21 states). Hourly weather from the <a href="https://open-meteo.com/">Open-Meteo</a> archive (ERA5).</p>
+ <p><b>Method.</b> A full day is one with at least 440 of 480 readings. An outage is a reading with voltage at or below 50 V. Bills are IRES self-reported average monthly bills (top 0.5% trimmed). Rooftop PV is estimated as daily irradiance × 0.78 performance ratio per kWp. Scripts and processed tables are in the repository.</p>
+</div></footer>
+
+<script>
+{
+const M=/*METER*/null, I=/*IRES*/null;
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const f=(x,d=2)=>Number(x).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pf=p=>p<1e-4?'< 0.0001':f(p,4);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const draws=[];
+const mount=(id,fn)=>{const el=document.getElementById(id);if(!el)return;const d=()=>{const W=el.clientWidth,H=el.clientHeight;if(W<10)return;el.innerHTML='<svg viewBox="0 0 '+W+' '+H+'">'+fn(W,H)+'</svg>'};draws.push(d);const ro=new ResizeObserver(d);ro.observe(el)};
+const sc=(a,b,c,d)=>v=>c+(v-a)/(b-a)*(d-c);
+const ticks=(lo,hi,n)=>{const s=(hi-lo)/n,m=10**Math.floor(Math.log10(s)),st=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=s);const out=[];for(let v=Math.ceil(lo/st)*st;v<=hi+1e-9;v+=st)out.push(+v.toFixed(6));return out};
+function axes(W,H,m,x,y,xt,yt,xl,yl,xf=v=>v,yf=v=>v){let s='';yt.forEach(v=>{s+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--rule)"/><text x="${m.l-6}" y="${y(v)+4}" text-anchor="end">${yf(v)}</text>`});
+ const step=W<520?2:1;xt.forEach((v,i)=>{if(i%step)return;s+=`<text x="${x(v)}" y="${H-m.b+18}" text-anchor="middle">${xf(v)}</text>`});
+ if(xl)s+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">${xl}</text>`;if(yl)s+=`<text x="${m.l}" y="12">${yl}</text>`;return s}
+function bars(id,labels,series,opt={}){mount(id,(W,H)=>{const m={l:opt.l||46,r:12,t:22,b:opt.b||34};const mx=opt.max||Math.max(...series.flatMap(s=>s.v))*1.08;
+ const y=sc(0,mx,H-m.b,m.t);const n=labels.length,bw=(W-m.l-m.r)/n,k=series.length;let s=axes(W,H,m,()=>0,y,[],ticks(0,mx,4),'',opt.yl,null,opt.yf||(v=>v));
+ labels.forEach((L,i)=>{series.forEach((se,j)=>{const v=se.v[i],x=m.l+i*bw+bw*.12+j*(bw*.76/k);s+=`<rect x="${x}" y="${y(v)}" width="${bw*.76/k-1}" height="${Math.max(0,y(0)-y(v))}" fill="${se.c}" ${se.o?'fill-opacity="'+se.o+'"':''}/>`});
+  if(W>=520||i%2==0)s+=`<text x="${m.l+i*bw+bw/2}" y="${H-m.b+16}" text-anchor="middle">${esc(L)}</text>`});
+ if(opt.xl)s+=`<text x="${W-m.r}" y="${H-3}" text-anchor="end">${opt.xl}</text>`;return s})}
+function lines(id,xs,series,opt={}){mount(id,(W,H)=>{const m={l:46,r:16,t:22,b:34};const all=series.flatMap(s=>s.v);const lo=opt.min??0,hi=opt.max||Math.max(...all)*1.1;
+ const x=sc(xs[0],xs[xs.length-1],m.l,W-m.r),y=sc(lo,hi,H-m.b,m.t);let s='';
+ if(opt.band)s+=`<rect x="${x(opt.band[0])}" y="${m.t}" width="${x(opt.band[1])-x(opt.band[0])}" height="${H-m.b-m.t}" fill="var(--sea)"/>`;
+ s+=axes(W,H,m,x,y,opt.xt||xs,ticks(lo,hi,4),opt.xl,opt.yl,opt.xf,opt.yf);
+ series.forEach(se=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="${se.w||2.5}" ${se.d?'stroke-dasharray="'+se.d+'"':''} points="${se.v.map((v,i)=>x(xs[i])+','+y(v)).join(' ')}"/>`;
+  if(se.dot)se.v.forEach((v,i)=>s+=`<circle cx="${x(xs[i])}" cy="${y(v)}" r="3.5" fill="${se.c}"/>`)});
+ if(opt.note)s+=opt.note(x,y,W,H,m);return s})}
+
+/* hero figures */
+const mm=M.meta;
+document.getElementById('figs').innerHTML=[[mm.meters,'smart-metered homes, Mathura and Bareilly'],[f(mm.readings/1e6,1)+' M','3-minute readings, 2019–2021'],[I.bill_desc.n.toLocaleString('en-IN')+'','surveyed homes with a bill, 21 states'],['r = '+f(M.corr_temp.pearson,2),'daily use vs temperature']].map(([n,l])=>`<div><div class="fig-n">${n}</div><div class="fig-l">${l}</div></div>`).join('');
+const H24=[...Array(24).keys()];
+lines('c-hero',H24,[{v:M.hour_profile.Mathura,c:'var(--lead)'},{v:M.hour_profile.Bareilly,c:'var(--sup)'}],{band:[10,16],min:0.2,max:0.48,xt:[0,3,6,9,12,15,18,21,23],xf:v=>v+':00',yf:v=>f(v,2),
+ note:(x,y)=>{const pk=M.hour_profile.Mathura.indexOf(Math.max(...M.hour_profile.Mathura));return `<line x1="${x(pk)}" x2="${x(pk)}" y1="${y(M.hour_profile.Mathura[pk])-6}" y2="${y(0.47)}" stroke="var(--ink)"/><text class="lab" x="${x(pk)-4}" y="${y(0.47)+14}" text-anchor="end">Peak ${pk}:00, after sunset</text>`}});
+
+/* parameters */
+const P=[
+ ['Daily consumption (kWh)','Smart meter. The quantity the forecaster predicts. Right-skewed, mean 8.4, median 5.9.','keep','Response'],
+ ['Hour of day','Smart meter. Night and evening use is 28% above the morning trough.','keep','Strong'],
+ ['Weekday vs weekend','Smart meter. No real difference (paired t, p = '+f(M.t_weekend.p,2)+').','drop','Drop the +22% weekend boost'],
+ ['Air temperature','Open-Meteo. Explains 74% of daily variation through cooling degrees.','keep','Strongest driver'],
+ ['Relative humidity','Open-Meteo. Adds load in humid monsoon heat (coolers, fans).','add','Add as feature'],
+ ['Solar irradiance','Open-Meteo. Sets rooftop PV output and the surplus probability.','keep','PV side'],
+ ['Season','Derived. Monsoon homes use 2.5× winter homes (ANOVA).','keep','Strong'],
+ ['Power-cut frequency','Smart meter. 3.8 cuts a day, clustered, not Poisson.','add','Add outage state'],
+ ['Power-cut duration','Smart meter. Median 9 min, long scheduled tail at 60 and 90 min.','add','Add to battery logic'],
+ ['Supply voltage','Smart meter. Mean 243 V, 29% of readings above +10%.','add','Add a data-quality flag'],
+ ['Household size & appliances','IRES survey. An AC adds about ₹673 a month to the bill.','keep','Per-house spec'],
+ ['Income, state & city','IRES survey. Bills differ by state (η² = '+f(I.anova_state_bill.eta2,2)+'), and AC rises with income.','keep','Per-society prior']];
+document.getElementById('params').innerHTML=P.map(([a,b,t,l],i)=>`<div class="param"><b>${i+1}. ${a}</b><small>${b}</small><span class="tag ${t}">${l}</span></div>`).join('');
+
+/* test plates */
+const T=[];const S=[];
+const plate=(id,concept,title,body,dl,chart,extra='')=>T.push(`<article class="test" id="${id}"><div><span class="concept">${concept}</span><h2>${title}</h2>${chart}${extra}</div><div><p>${body}</p><dl class="verdict">${dl.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`);
+const sum=(t,h0,st,p,rej,eff)=>S.push([t,h0,st,p,rej,eff]);
+const dd=M.daily_desc;
+plate('t-desc','Unit I · Central tendency, dispersion, skewness, histogram, box plot','Daily use is skewed right: plan on the median, not the mean',
+ `Across ${dd.n.toLocaleString('en-IN')} full household-days, the mean (${f(dd.mean)} kWh) sits well above the median (${f(dd.median)} kWh). Pearson's skewness is ${f(dd.pearson_skew)}, and ${f(dd.outliers_iqr*100,1)}% of days fall outside the 1.5 × IQR fences.`,
+ [['Spread','SD '+f(dd.sd)+' kWh, CV '+f(dd.cv*100,0)+'%, IQR '+f(dd.q1)+' to '+f(dd.q3)+' kWh'],['Shape','Skewness '+f(dd.skew)+', excess kurtosis '+f(dd.kurt)+'. The log of daily kWh is far closer to symmetric (skew '+f(M.lognormal.skew_log)+').'],['For EDI','Quantile forecasts (P10/P50/P90) are the right choice. A symmetric ±σ band would understate the high tail.']],
+ `<div class="panel"><h3>Household-days by daily kWh</h3><div class="chart" id="c-hist"></div></div>`,
+ `<div class="panel" style="margin-top:14px"><h3>Box plot by season (5th to 95th percentile whiskers)</h3><div class="chart" id="c-box" style="min-height:220px"></div></div>`);
+plate('t-temp','Unit IV · Pearson and Spearman correlation, simple linear regression','Every degree above 24 °C adds about 1 kWh a day',
+ `Each dot is one city-day: the average home's use against the daily mean temperature. Below 24 °C the cloud is flat. Above it, use climbs steeply, so a hinge on cooling degrees (°C above 24) fits better than a straight line.`,
+ [['Correlation','Pearson r = '+f(M.corr_temp.pearson,3)+', Spearman ρ = '+f(M.corr_temp.spearman,3)+', n = '+M.corr_temp.n],['Regression','kWh = '+f(M.corr_temp.cdd_intercept)+' + '+f(M.corr_temp.cdd_slope)+' × CDD, R² = '+f(M.corr_temp.cdd_r2,3)+' (a straight line on temperature gives R² = '+f(M.corr_temp.r2,3)+')'],['Hourly','Hour by hour, r = '+f(M.corr_hourly_temp.r,2)+', which is weaker because cooling lags the temperature into the night.'],['For EDI','Feed forecast temperature to the LSTM as a cooling-degree feature, not raw °C.']],
+ `<div class="panel"><h3>Daily kWh per home vs mean temperature</h3><div class="chart tall" id="c-temp"></div><div class="key"><span><i style="background:var(--lead)"></i>Mathura</span><span><i style="background:var(--sup)"></i>Bareilly</span><span><i style="background:var(--ink)"></i>Hinge fit at 24 °C</span></div></div>`);
+sum('Pearson correlation, daily kWh vs temperature (IV)','ρ = 0','r = '+f(M.corr_temp.pearson,3),M.corr_temp.p,1,'R² '+f(M.corr_temp.cdd_r2,2)+' with CDD');
+const ml=M.mlr_daily;
+plate('t-mlr','Unit IV · Multiple linear regression, t-tests on coefficients','Six weather and calendar inputs explain 86% of daily demand',
+ `A multiple regression on ${ml.n} city-days. Weather does most of the work. Weekend is the only input that adds nothing.`,
+ [['Fit','R² = '+f(ml.r2,3)+', adjusted R² = '+f(ml.adj_r2,3)+', residual SE = '+f(ml.rmse)+' kWh'],['Lockdown','Holding weather fixed, lockdown days were '+f(-ml.beta[6])+' kWh lower per home, even with everyone at home.'],['For EDI','These are the regressors to keep in the forecaster. Weekend can be dropped.']],
+ `<div class="scroll"><table><thead><tr><th>Input</th><th class="n">β</th><th class="n">SE</th><th class="n">t</th><th class="n">p</th></tr></thead><tbody>${ml.names.map((n,i)=>`<tr><td>${esc(n)}</td><td class="n">${f(ml.beta[i],3)}</td><td class="n">${f(ml.se[i],3)}</td><td class="n">${f(ml.t[i],1)}</td><td class="n ${ml.p[i]<.05?'rej':'acc'}">${pf(ml.p[i])}</td></tr>`).join('')}</tbody></table></div>`);
+sum('Multiple regression, weekend coefficient (IV)','β_weekend = 0','t = '+f(ml.t[5],2),ml.p[5],0,'β = '+f(ml.beta[5],2)+' kWh');
+const as=M.anova_season,ab=M.anova_band;
+const so=['Winter','Summer','Monsoon','Post-monsoon'];
+plate('t-anova','Unit IV · One-way ANOVA, F-test','Season changes demand more than any other calendar input',
+ `ANOVA on each home's average for each season (k = 4, N = ${as.N}). The between-season mean square is ${f(as.msb,0)} against ${f(as.msw,1)} within, so F = ${f(as.F,1)}.`,
+ [['Season','F('+as.dfb+', '+as.dfw+') = '+f(as.F,2)+', p '+pf(as.p)+', η² = '+f(as.eta2,3)],['Time of day','Across 5 time bands on '+ab.N.toLocaleString('en-IN')+' city-hours: F = '+f(ab.F,1)+', p '+pf(ab.p)+', η² = '+f(ab.eta2,3)+'. The evening and night bands are highest.'],['City','Mathura vs Bareilly: F = '+f(M.anova_city.F,3)+', p = '+f(M.anova_city.p,2)+'. The two cities behave the same.'],['For EDI','Seasonal and hourly terms stay. One model can serve both cities.']],
+ `<div class="panel"><h3>Mean daily kWh per home, by season</h3><div class="chart" id="c-season" style="min-height:260px"></div></div>`);
+sum('One-way ANOVA, daily kWh across 4 seasons (IV)','μ₁ = μ₂ = μ₃ = μ₄','F = '+f(as.F,2),as.p,1,'η² '+f(as.eta2,2));
+sum('One-way ANOVA, hourly kWh across 5 time bands (IV)','All band means equal','F = '+f(ab.F,1),ab.p,1,'η² '+f(ab.eta2,3));
+sum('One-way ANOVA, Mathura vs Bareilly (IV)','μ_M = μ_B','F = '+f(M.anova_city.F,3),M.anova_city.p,0,'Δ '+f(M.anova_city.means.Bareilly-M.anova_city.means.Mathura,2)+' kWh');
+const tw=M.t_weekend,tl=M.t_lockdown;
+plate('t-t','Unit IV · One-sample t-test on paired differences, confidence interval','Weekends look like weekdays; the 2020 lockdown cut use',
+ `Each home is compared with itself, so the test runs on its weekday-minus-weekend difference (n = ${tw.n} homes). The lockdown test compares each home's May 2020 with its own May 2019.`,
+ [['Weekend','Mean difference '+f(tw.mean_diff,3)+' kWh, t('+(tw.n-1)+') = '+f(tw.t,2)+', p = '+f(tw.p,3)+'. 95% CI '+f(tw.ci[0],3)+' to '+f(tw.ci[1],3)+', which contains 0.'],['Lockdown','May 2020 vs May 2019: '+f(tl.mean_diff)+' kWh a day, t('+(tl.n-1)+') = '+f(tl.t,2)+', p '+pf(tl.p)+'. May 2020 was '+f(tl.temp['2019']-tl.temp['2020'],1)+' °C cooler, so part of the drop is weather. The regression above separates the two.'],['For EDI','datagen.py adds 22% activity on weekends. The real data says to remove it.']],
+ `<div class="panel"><h3>Mean kWh a day per home</h3><div class="chart" id="c-t" style="min-height:240px"></div></div>`);
+sum('Paired t, weekday vs weekend (IV)','μ_d = 0','t = '+f(tw.t,2),tw.p,0,f(tw.mean_diff,2)+' kWh');
+sum('Paired t, May 2020 lockdown vs May 2019 (IV)','μ_d = 0','t = '+f(tl.t,2),tl.p,1,f(tl.mean_diff,2)+' kWh');
+const po=M.poisson_outages;
+plate('t-pois','Unit II · Poisson distribution · Unit IV · chi-square goodness of fit','Power cuts come in clusters, not at a steady Poisson rate',
+ `If cuts arrived independently at a constant rate, the number per home-day would be Poisson with λ = ${f(po.lam)}. The variance is ${f(po.var)}, which is ${f(po.dispersion,1)} times the mean, and there are far too many cut-free days and very bad days.`,
+ [['Goodness of fit','χ² = '+f(po.chi2,0)+' on '+po.dof+' df, p '+pf(po.p)+'. Reject the Poisson model.'],['P(no cut in a day)','Observed '+f(po.p0*100,1)+'% vs Poisson e^(−λ) = '+f(po.p0_pois*100,1)+'%'],['For EDI','Treat outage days as their own regime (an outage-day flag or a negative binomial). Widen the forecast band on those days.']],
+ `<div class="panel"><h3>Home-days by number of power cuts</h3><div class="chart" id="c-pois"></div><div class="key"><span><i style="background:var(--lead)"></i>Observed</span><span><i style="background:var(--sea);height:10px"></i>Poisson expected</span></div></div>`);
+sum('χ² goodness of fit, cuts per day ~ Poisson (II, IV)','Counts ~ Poisson(λ)','χ² = '+f(po.chi2,0),po.p,1,'var/mean '+f(po.dispersion,2));
+const ex=M.exp_durations;
+plate('t-exp','Unit II · Exponential distribution, memoryless property · Unit IV · chi-square goodness of fit','Most cuts are short, with planned 60 and 90 minute cuts on top',
+ `An exponential model with the observed mean of ${f(ex.mean,1)} minutes (λ = ${f(ex.lam,4)} per minute) predicts a median of ${f(ex.median_exp,1)} minutes. The real median is ${f(ex.median,0)} minutes. The duration histogram also has spikes at exactly 60 and 90 minutes, which look like rostered load-shedding.`,
+ [['Goodness of fit','χ² = '+f(ex.chi2,0)+' on '+ex.dof+' df, p '+pf(ex.p)+'. Reject the exponential model.'],['Memorylessness','If the model held, P(> 120 | > 60) would equal P(> 60) = '+f(ex.p_gt60_exp,3)+'. Observed: '+f(ex.p_gt120_given60_emp,3)+'. A cut that has already lasted an hour is likely to keep going.'],['For EDI','Size the battery reserve for the long tail (15.7% of cuts exceed an hour), not for the mean.']],
+ `<div class="panel"><h3>Power cuts by duration (minutes)</h3><div class="chart" id="c-exp"></div><div class="key"><span><i style="background:var(--lead)"></i>Observed</span><span><i style="background:var(--sea);height:10px"></i>Exponential expected</span></div></div>`);
+sum('χ² goodness of fit, cut duration ~ Exponential (II, IV)','Durations ~ Exp(λ)','χ² = '+f(ex.chi2,0),ex.p,1,'median 9 vs 20.7 min');
+const zv=M.z_voltage;
+plate('t-volt','Unit III · Normal distribution, one-sample Z-test · Unit II · Binomial','Supply runs high: 243 V on a 230 V nominal',
+ `A Z-test on ${zv.n_days.toLocaleString('en-IN')} home-day mean voltages against the 230 V nominal. With σ estimated from this many days, a Z-test is appropriate.`,
+ [['Z-test','x̄ = '+f(zv.mean,1)+' V, s = '+f(zv.sd,1)+', Z = '+f(zv.z,1)+', p '+pf(zv.p)+'. Reject H₀: μ = 230.'],['Out of band','Readings above 253 V (+10%): '+f(zv.share_high*100,1)+'%. Below 207 V: '+f(zv.share_low*100,1)+'%.'],['Binomial','P(a day has more than 10% over-voltage readings) = '+f(M.binom_overvolt.p,2)+'. Over a 30-day month that gives about '+f(M.binom_overvolt.mean,1)+' ± '+f(M.binom_overvolt.sd,1)+' such days.'],['For EDI','The ESP32 meter should log voltage, and the ledger should flag over-voltage intervals as a power-quality issue.']],
+ `<div class="panel"><h3>Home-days by mean supply voltage</h3><div class="chart" id="c-volt"></div></div>`);
+sum('One-sample Z, mean voltage = 230 V (III)','μ = 230 V','Z = '+f(zv.z,1),zv.p,1,'+'+f(zv.mean-230,1)+' V');
+const zs=M.zscore,cm=M.ci_meter_means;
+plate('t-z','Unit III · Z-scores, Normal tail areas · Unit IV · confidence intervals','Z-scores flag unusual days; the confidence interval sets the planning number',
+ `Each day is standardised against its own home's mean and SD. Normal theory says 0.27% of days lie beyond |z| > 3. The data has ${f(zs.share_gt3*100,2)}%, about twice as many, because of the right tail.`,
+ [['|z| > 2','Observed '+f(zs.share_gt2*100,2)+'% vs Normal '+f(zs.normal_gt2*100,2)+'%'],['|z| > 3','Observed '+f(zs.share_gt3*100,2)+'% vs Normal '+f(zs.normal_gt3*100,2)+'%'],['95% CI, per-home mean','Across '+cm.n+' homes: '+f(cm.mean)+' kWh a day, CI '+f(cm.ci[0])+' to '+f(cm.ci[1])+' (t-interval)'],['For EDI','Use |z| > 3 as an anomaly flag on meter data. Size a 50-home society at about '+f(cm.mean*50,0)+' kWh a day ± '+f((cm.ci[1]-cm.mean)*50,0)+'.']],
+ `<div class="panel"><h3>Household-days by z-score</h3><div class="chart" id="c-z"></div></div>`);
+const ss=M.solar_surplus;
+plate('t-solar','Unit II · Probability from relative frequency · Binomial','A 1 kWp roof covers midday use on most days, and a whole day of use on few',
+ `Rooftop output per kWp is estimated from daily irradiance. Probabilities are relative frequencies over ${dd.n.toLocaleString('en-IN')} household-days.`,
+ [['Whole-day surplus','P(1 kWp output > daily use): '+so.map(s=>s+' '+f(ss[s].p_pv1_gt_load*100,0)+'%').join(', ')+'.'],['Midday surplus','P(1 kWp output > 10:00–16:00 use) = '+f(M.binom_surplus_society.p*100,0)+'%.'],['Binomial','For a 20-home society with one kWp each, the expected number of homes with midday surplus is '+f(M.binom_surplus_society.p*20,1)+'. P(at least 10) = '+f(M.binom_surplus_society.p_ge10,4)+'. The P2P market will almost always have sellers at midday.'],['For EDI','The tight time is the evening, when no home has PV output. Battery or bid logic should target 18:00 to 23:00.']],
+ `<div class="panel"><h3>Probability that 1 kWp beats the day's use, by season</h3><div class="chart" id="c-solar" style="min-height:240px"></div><div class="key"><span><i style="background:var(--lead)"></i>1 kWp</span><span><i style="background:var(--sup)"></i>2 kWp</span></div></div>`);
+const st=[...I.states].sort((a,b)=>b.bill_median-a.bill_median),asb=I.anova_state_bill;
+plate('t-states','Unit I · Bar chart · Unit IV · One-way ANOVA on log bills','Monthly bills vary more by state than by any household trait',
+ `IRES 2020 covers 21 states. ANOVA on log monthly bills (the log removes the skew) across k = ${asb.k} states, N = ${asb.N.toLocaleString('en-IN')}.`,
+ [['ANOVA','F('+asb.dfb+', '+asb.dfw+') = '+f(asb.F,1)+', p '+pf(asb.p)+', η² = '+f(asb.eta2,3)+'. State explains '+f(asb.eta2*100,0)+'% of the variation in log bills.'],['Season','Summer (Mar–Jun) vs winter (Nov–Feb) bill, paired t: +₹'+f(I.t_summer_winter.mean_diff,0)+' a month, t = '+f(I.t_summer_winter.t,1)+', 95% CI ₹'+f(I.t_summer_winter.ci[0],0)+' to ₹'+f(I.t_summer_winter.ci[1],0)+'.'],['Supply hours','Mean '+f(I.z_supply_hours.mean,1)+' h a day vs the 24 h target: Z = '+f(I.z_supply_hours.z,1)+'.'],['For EDI','Tariff, supply hours and appliance mix need per-state values. One national prior would be badly wrong.']],
+ `<div class="panel"><h3>Median monthly electricity bill (₹), all households</h3><div id="c-states"></div></div>`,
+ `<div class="panel" style="margin-top:14px"><h3>Metro cities (urban households)</h3><div class="scroll"><table class="stack"><thead><tr><th>City</th><th class="n">n</th><th class="n">Median bill ₹</th><th class="n">Summer ₹</th><th class="n">Winter ₹</th><th class="n">AC %</th><th class="n">Supply h</th></tr></thead><tbody>${[...I.metros].sort((a,b)=>b.bill_median-a.bill_median).map(r=>`<tr><td data-l="City">${esc(r.metro)}</td><td class="n" data-l="n">${r.n}</td><td class="n" data-l="Median bill ₹">${f(r.bill_median,0)}</td><td class="n" data-l="Summer ₹">${f(r.summer,0)}</td><td class="n" data-l="Winter ₹">${f(r.winter,0)}</td><td class="n" data-l="AC %">${f(r.ac*100,0)}</td><td class="n" data-l="Supply h">${f(r.hrs,1)}</td></tr>`).join('')}</tbody></table></div><p class="foot" style="margin-top:8px">Metro bills differ too: ANOVA F = ${f(I.anova_metro_bill.F,1)}, p ${pf(I.anova_metro_bill.p)}. AC ownership differs by metro: χ² = ${f(I.chi_metro_ac.chi2,1)}, df ${I.chi_metro_ac.dof}, p ${pf(I.chi_metro_ac.p)}.</p></div>`);
+sum('One-way ANOVA, log bill across 21 states (IV)','All state means equal','F = '+f(asb.F,1),asb.p,1,'η² '+f(asb.eta2,2));
+sum('Paired t, summer vs winter bill (IV)','μ_d = 0','t = '+f(I.t_summer_winter.t,1),I.t_summer_winter.p,1,'₹'+f(I.t_summer_winter.mean_diff,0));
+sum('One-sample Z, supply hours = 24 (III)','μ = 24 h','Z = '+f(I.z_supply_hours.z,1),I.z_supply_hours.p,1,f(I.z_supply_hours.mean-24,1)+' h');
+const ci=I.chi_income_ac,bz=I.bayes,bn=I.binom_ac_society,sl=I.ac_slots;
+plate('t-ac','Unit IV · χ² independence and goodness of fit · Unit II · Bayes, Binomial, Normal approximation','Air conditioners follow income, and run at night',
+ `AC ownership is the biggest single bill driver: +₹${f(I.mlr_bill.beta[2],0)} a month in the bill regression (t = ${f(I.mlr_bill.t[2],1)}). Who owns one, and when they run it, decides the evening peak.`,
+ [['Independence','Income class × AC: χ² = '+f(ci.chi2,0)+', df '+ci.dof+', p '+pf(ci.p)+', Cramér\'s V = '+f(ci.cramers_v,2)+'. AC rate rises from '+f(ci.ac_rate[0]*100,1)+'% to '+f(ci.ac_rate[4]*100,1)+'% across classes.'],['Uniform fit','AC use across 8 three-hour slots: χ² = '+f(sl.chi2,0)+', df '+sl.dof+', p '+pf(sl.p)+'. Use concentrates from 20:00 to 02:00.'],['Bayes','P(AC) = '+f(bz.p_ac*100,1)+'%, P(bill > ₹1,500 | AC) = '+f(bz.p_highbill_given_ac*100,1)+'%. Therefore P(AC | bill > ₹1,500) = '+f(bz.p_ac_given_highbill*100,1)+'%.'],['Binomial','In a 50-home urban society with p = '+f(bn.p,3)+', expect '+f(bn.mean,1)+' ± '+f(bn.sd,1)+' AC homes. P(≥ 5) = '+f(bn.p_ge5,3)+' exactly, and '+f(bn.normal_approx_ge5,3)+' by the Normal approximation with continuity correction.']],
+ `<div class="grid2"><div class="panel"><h3>Share of AC homes using it, by slot</h3><div class="chart" id="c-slots" style="min-height:240px"></div></div><div class="panel"><h3>P(k AC homes in 50)</h3><div class="chart" id="c-binom" style="min-height:240px"></div></div></div>`);
+sum('χ² independence, income class × AC (IV)','Independent','χ² = '+f(ci.chi2,0),ci.p,1,'V = '+f(ci.cramers_v,2));
+sum('χ² independence, urban × fridge (IV)','Independent','χ² = '+f(I.chi_urban_fridge.chi2,0),I.chi_urban_fridge.p,1,'urban 70% vs rural 18%');
+sum('χ² goodness of fit, AC slots uniform (II, IV)','p₁ = … = p₈ = 1/8','χ² = '+f(sl.chi2,0),sl.p,1,'night-heavy');
+sum('χ² goodness of fit, peak hour uniform over 24 h (II, IV)','Peak hour ~ Uniform','χ² = '+f(M.peak_hour_uniform.chi2,1),M.peak_hour_uniform.p,1,'40 of 84 homes peak 21:00–23:00');
+const mb=I.mlr_bill;
+sum('Multiple regression, monthly bill on household traits (IV)','All β = 0','R² = '+f(mb.r2,3),1e-10,1,'AC +₹'+f(mb.beta[2],0));
+document.getElementById('tests').innerHTML=T.join('');
+
+/* summary table */
+document.querySelector('#summary tbody').innerHTML=S.map((r,i)=>`<tr><td data-l="#">${i+1}</td><td data-l="Test">${esc(r[0])}</td><td data-l="H₀">${esc(r[1])}</td><td class="n" data-l="Statistic">${esc(r[2])}</td><td class="n" data-l="p-value">${pf(r[3])}</td><td data-l="Decision" class="${r[4]?'rej':'acc'}">${r[4]?'Reject H₀':'Fail to reject'}</td><td data-l="Effect">${esc(r[5])}</td></tr>`).join('');
+
+/* units */
+const U=[['Unit I · Descriptive statistics',[['Mean, median, mode','t-desc'],['SD, variance, CV, IQR','t-desc'],['Skewness (Pearson), kurtosis','t-desc'],['Histogram, box plot, bar chart','t-states'],['Frequency distribution','t-pois']]],
+ ['Unit II · Probability and distributions',[['Relative-frequency probability','t-solar'],['Conditional probability, Bayes','t-ac'],['Binomial PMF, mean np, SD √npq','t-ac'],['Poisson PMF, λ, mean = variance','t-pois'],['Exponential, memoryless property','t-exp'],['Discrete uniform as a null model','t-ac']]],
+ ['Unit III · Normal distribution',[['Z-scores, standardisation','t-z'],['Normal tail areas','t-z'],['Normal approximation to the Binomial with continuity correction','t-ac'],['One-sample Z-test','t-volt']]],
+ ['Unit IV · Inference',[['Point and interval estimates (t and Z CIs)','t-z'],['One-sample t on paired differences','t-t'],['χ² goodness of fit','t-pois'],['χ² test of independence','t-ac'],['One-way ANOVA, F, η²','t-anova'],['Pearson and Spearman correlation','t-temp'],['Simple and multiple regression','t-mlr'],['Type I error and α','t-mlr']]]];
+document.getElementById('units').innerHTML=U.map(([h,l])=>`<div class="panel"><h3>${h}</h3><ul>${l.map(([a,b])=>`<li><a href="#${b}">${a}</a></li>`).join('')}</ul></div>`).join('');
+document.getElementById('recs').innerHTML=[
+ 'Replace raw temperature with cooling degrees above 24 °C as an LSTM input. It is the strongest single predictor (R² 0.74).',
+ 'Remove the +22% weekend activity term in datagen.py. Real UP homes show no weekend effect (p = 0.27).',
+ 'Add humidity as a feature. It is significant even with temperature held fixed (t = 22.6).',
+ 'Model outage days as their own regime. Cuts are over-dispersed (variance 2.5 × mean) and durations have a long planned tail, so the P90 band should widen on those days.',
+ 'Plan storage and evening bids for 18:00 to 23:00. Night is the peak, PV output is zero then, and AC use concentrates there.',
+ 'Use per-state priors for bills, tariff slabs, supply hours and AC share. State explains 38% of the variation in log bills.',
+ 'Keep quantile forecasting. Daily use is right-skewed, and |z| > 3 days happen twice as often as a Normal model allows.',
+ 'Log voltage on the ESP32 meter. 29% of readings are above +10% of nominal, which matters for appliance safety and data quality.'].map(t=>`<li>${t}</li>`).join('');
+
+/* charts */
+bars('c-hist',dd.hist.map((_,i)=>i%5==0?i:''),[{v:dd.hist,c:'var(--lead)'}],{xl:'kWh a day (30 = 30+)',yl:'days',yf:v=>v>=1000?f(v/1000,0)+'k':v});
+mount('c-box',(W,H)=>{const m={l:100,r:16,t:8,b:26};const x=sc(0,32,m.l,W-m.r),rh=(H-m.t-m.b)/so.length;let s=axes(W,H,m,x,()=>0,[0,5,10,15,20,25],[],'kWh a day');
+ so.forEach((k,i)=>{const b=M.season_box[k],y=m.t+i*rh+rh/2;s+=`<line x1="${x(b.p5)}" x2="${x(b.p95)}" y1="${y}" y2="${y}" stroke="var(--mute)"/><rect x="${x(b.q1)}" y="${y-rh*.3}" width="${x(b.q3)-x(b.q1)}" height="${rh*.6}" fill="var(--sea)" stroke="var(--ink)"/><line x1="${x(b.med)}" x2="${x(b.med)}" y1="${y-rh*.3}" y2="${y+rh*.3}" stroke="var(--lead)" stroke-width="3"/><circle cx="${x(b.mean)}" cy="${y}" r="3.5" fill="var(--ink)"/><text class="lab" x="${m.l-8}" y="${y+4}" text-anchor="end">${k}</text>`});return s});
+mount('c-temp',(W,H)=>{const m={l:46,r:16,t:22,b:34};const x=sc(5,40,m.l,W-m.r),y=sc(0,26,H-m.b,m.t);let s=axes(W,H,m,x,y,[5,10,15,20,25,30,35,40],[0,5,10,15,20,25],'daily mean °C','kWh');
+ M.scatter_temp.forEach(([c,t,k])=>s+=`<circle cx="${x(t)}" cy="${y(k)}" r="2.2" fill="${c=='Mathura'?'var(--lead)':'var(--sup)'}" fill-opacity=".45"/>`);
+ const a=M.corr_temp.cdd_intercept,b=M.corr_temp.cdd_slope;s+=`<polyline fill="none" stroke="var(--ink)" stroke-width="2.5" points="${x(5)},${y(a)} ${x(24)},${y(a)} ${x(40)},${y(a+b*16)}"/><text class="lab" x="${x(24)}" y="${y(a)+18}" text-anchor="middle">24 °C</text>`;return s});
+bars('c-season',so,[{v:so.map(k=>as.means[k]),c:'var(--lead)'}],{yl:'kWh a day',yf:v=>v});
+bars('c-t',['Weekday','Weekend','May 2019','May 2020'],[{v:[tw.weekday,tw.weekend,tl.may19,tl.may20],c:'var(--lead)'}],{yl:'kWh a day'});
+bars('c-pois',['0','1','2','3','4','5','6','7','8+'],[{v:po.obs,c:'var(--lead)'},{v:po.exp,c:'var(--sea)',o:1}],{yl:'home-days',yf:v=>v>=1000?f(v/1000,0)+'k':v});
+bars('c-exp',['≤6','6–15','15–30','30–60','1–2 h','2–4 h','4–8 h','8–24 h'],[{v:ex.obs,c:'var(--lead)'},{v:ex.exp,c:'var(--sea)',o:1}],{yl:'cuts',yf:v=>v>=1000?f(v/1000,0)+'k':v});
+bars('c-volt',zv.hist.map((_,i)=>i%4==0?180+i*5:''),[{v:zv.hist,c:'var(--lead)'}],{xl:'volts (230 nominal)',yl:'home-days',yf:v=>v>=1000?f(v/1000,0)+'k':v});
+bars('c-z',zs.zhist.map((_,i)=>(-5+i*.5)%1==0?(-5+i*.5):''),[{v:zs.zhist,c:'var(--lead)'}],{xl:'z',yl:'days',yf:v=>v>=1000?f(v/1000,0)+'k':v});
+bars('c-solar',so,[{v:so.map(k=>ss[k].p_pv1_gt_load*100),c:'var(--lead)'},{v:so.map(k=>ss[k].p_pv2_gt_load*100),c:'var(--sup)'}],{max:100,yl:'% of days',yf:v=>v+'%'});
+bars('c-slots',sl.labels,[{v:sl.count.map(c=>c/469*100),c:'var(--lead)'}],{yl:'% of AC homes',yf:v=>v+'%'});
+bars('c-binom',bn.pmf.map((_,i)=>i%2==0?i:''),[{v:bn.pmf.map(p=>p*100),c:'var(--lead)'}],{yl:'%',yf:v=>v+'%',xl:'AC homes'});
+const mxs=Math.max(...st.map(r=>r.bill_median));
+document.getElementById('c-states').innerHTML='<div style="display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:3px 10px;align-items:center;font-size:14px">'+st.map(r=>`<span>${esc(r.s_name)}</span><span style="background:var(--sea);height:12px;border-radius:2px"><span style="display:block;height:100%;width:${r.bill_median/mxs*100}%;background:${r.s_name=='Uttar Pradesh'?'var(--lead)':'var(--sup)'};border-radius:2px"></span></span><span class="num">₹${f(r.bill_median,0)}</span>`).join('')+'</div>';
+}
+</script>
