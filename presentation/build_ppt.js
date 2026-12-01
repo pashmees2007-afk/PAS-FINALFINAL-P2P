@@ -81,7 +81,7 @@ const P = [["Daily consumption", "Mean 8.4, median 5.9 kWh; skewed", "Keep quant
   ["Weekday or weekend", "No difference (p = " + f(M.t_weekend.p, 2) + ")", "Remove the weekend boost"], ["Temperature", "Explains 74% of daily variation", "Use degrees above 24 °C"],
   ["Humidity", "Adds use in humid heat", "Add as an input"], ["Solar irradiance", "1 kW covers midday on 85% of days", "Keep"], ["Season", "Monsoon is 2.5× winter", "Keep"],
   ["Power-cut frequency", "3.8 a day, bunched", "Add an outage-day flag"], ["Power-cut duration", "Median 9 min; 16% over 1 hour", "Size backup for long cuts"],
-  ["Supply voltage", "Average 243 V vs 230 V", "Log voltage on the meter"], ["Household size and appliances", "AC adds about ₹673 a month", "Use per-home data"],
+  ["Supply voltage", "Average 243 V vs 230 V", "Logged as a data check"], ["Household size and appliances", "AC adds about ₹673 a month", "Use per-home data"],
   ["Income, state and city", "State explains 38% of bill variation", "State-level starting values"]];
 const hdr = ["#", "Factor", "What we found", "Change to the prediction layer"].map(t => ({ text: t, options: { bold: true, color: HEX.mute, fontSize: 13 } }));
 s.addTable([hdr].concat(P.map((r, i) => [String(i + 1), { text: r[0], options: { bold: true } }, r[1], r[2]])),
@@ -92,7 +92,7 @@ const dd = M.daily_desc;
 s = slide("Results", "Most days are small, a few are very large");
 s.addChart(pres.charts.BAR, [{ name: "Household-days", labels: dd.hist.map((_, i) => (i == 30 - 1 ? "29+" : String(i))), values: dd.hist }],
   opts({ x: 0.6, y: 1.4, w: 7.0, h: 5.2, barDir: "col", barGapWidthPct: 25, chartColors: [HEX.blue], showLegend: false, showTitle: true, title: "Household-days by daily kWh", titleFontSize: 14, titleColor: HEX.ink, catAxisLabelFrequency: 5 }));
-howBox(s, "Mean, median, SD, IQR, skewness, histogram, box plot (Unit I)",
+howBox(s, "Descriptive statistics: mean, median, skewness, histogram (Unit I)",
   `On ${dd.n.toLocaleString("en-IN")} complete days: mean ${f(dd.mean)} kWh, median ${f(dd.median)} kWh, SD ${f(dd.sd)}, Pearson skewness ${f(dd.pearson_skew)}. ${f(dd.outliers_iqr * 100, 1)}% of days are outliers by the IQR rule.`,
   "A \"mean ± SD\" forecast would miss heavy days. This supports keeping the forecaster's P10, P50 and P90 output.");
 
@@ -138,7 +138,7 @@ const tw = M.t_weekend, tl = M.t_lockdown;
 s = slide("Results", "Weekends look like weekdays");
 s.addChart(pres.charts.BAR, [{ name: "kWh a day", labels: ["Weekday", "Weekend", "May 2019", "May 2020 (lockdown)"], values: [tw.weekday, tw.weekend, tl.may19, tl.may20] }],
   opts({ x: 0.6, y: 1.4, w: 7.0, h: 5.2, barDir: "col", chartColors: [HEX.blue], showLegend: false, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", dataLabelFontSize: 13, dataLabelColor: HEX.ink, showTitle: true, title: "Average daily kWh per home", titleFontSize: 14, titleColor: HEX.ink, valAxisMinVal: 0 }));
-howBox(s, "Paired t-test (one-sample t on differences), confidence interval (Unit IV)",
+howBox(s, "Paired t-test (Unit IV)",
   `Each home vs itself. Weekend: t(${tw.n - 1}) = ${f(tw.t, 2)}, p = ${f(tw.p, 2)}; the 95% CI (${f(tw.ci[0], 2)} to ${f(tw.ci[1], 2)} kWh) contains 0. Lockdown: ${f(tl.mean_diff, 1)} kWh a day, p ${pf(tl.p)}, though May 2020 was also ${f(tl.temp["2019"] - tl.temp["2020"], 1)} °C cooler.`,
   "We are removing the 22% weekend boost from the simulated data.");
 
@@ -150,52 +150,30 @@ s.addChart(pres.charts.BAR, [{ name: "Observed", labels: ["0", "1", "2", "3", "4
 const el = ["≤6 m", "6-15", "15-30", "30-60", "1-2 h", "2-4 h", "4-8 h", "8-24 h"];
 s.addChart(pres.charts.BAR, [{ name: "Observed", labels: el, values: ex.obs }, { name: "Exponential expected", labels: el, values: ex.exp.map(v => Math.round(v)) }],
   opts({ x: 0.6, y: 4.15, w: 6.2, h: 2.65, barDir: "col", chartColors: [HEX.blue, HEX.grey], showLegend: true, legendPos: "r", legendFontSize: 12, showTitle: true, title: "Cuts by length", titleFontSize: 14, titleColor: HEX.ink }));
-howBox(s, "Poisson and exponential distributions, memoryless property, chi-square goodness of fit (Units II and IV)",
+howBox(s, "Poisson and exponential distributions, chi-square goodness of fit (Units II and IV)",
   `Cuts per day: mean ${f(po.lam, 2)}, variance ${f(po.var, 2)}; χ² = ${f(po.chi2, 0)}, so Poisson is rejected. Lengths: median ${f(ex.median, 0)} min against ${f(ex.median_exp, 0)} min under the exponential, with spikes at 60 and 90 min. P(> 2 h given > 1 h) = ${f(ex.p_gt120_given60_emp, 2)}, not ${f(ex.p_gt60_exp, 2)}.`,
   "Outage days get their own flag and a wider forecast band. Battery backup is sized for long cuts.");
-
-// 11 voltage and z
-const zv = M.z_voltage, zs = M.zscore, cm = M.ci_meter_means;
-s = slide("Results", "High voltage and more extreme days than expected");
-stat(s, 0.6, 1.5, f(zv.mean, 0) + " V", "average supply voltage (nominal 230 V)", 3.4);
-stat(s, 4.2, 1.5, f(zv.share_high * 100, 0) + "%", "of readings more than 10% above nominal", 3.2);
-stat(s, 0.6, 3.5, f(zs.share_gt3 * 100, 2) + "%", "of days have |z| > 3; a normal curve predicts " + f(zs.normal_gt3 * 100, 2) + "%", 3.4);
-stat(s, 4.2, 3.5, f(cm.mean, 1) + " kWh", "average home per day, 95% CI " + f(cm.ci[0], 1) + " to " + f(cm.ci[1], 1), 3.2);
-howBox(s, "Normal distribution, z-scores, one-sample Z-test, confidence interval (Units III and IV)",
-  `Voltage vs 230 V: Z = ${f(zv.z, 0)}, p ${pf(zv.p)}. Each day was standardised against its own home and the tail shares compared with normal areas. A t-interval was built from the 84 home means.`,
-  "Voltage becomes a data-quality check. |z| > 3 flags abnormal meter days. A 50-home society plans on about " + f(cm.mean * 50, 0) + " kWh a day.");
 
 // 12 states
 const st = [...I.states].sort((a, b) => a.bill_median - b.bill_median), asb = I.anova_state_bill;
 s = slide("Results", "Where you live changes the bill more than anything else");
 s.addChart(pres.charts.BAR, [{ name: "Median monthly bill (₹)", labels: st.map(r => r.s_name), values: st.map(r => r.bill_median) }],
   opts({ x: 0.6, y: 1.35, w: 6.8, h: 5.45, barDir: "bar", chartColors: [HEX.blue], showLegend: false, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "#,##0", dataLabelFontSize: 10, dataLabelColor: HEX.ink, catAxisLabelFontSize: 11, valAxisHidden: true, valGridLine: { style: "none" }, showTitle: true, title: "Median monthly bill by state (₹)", titleFontSize: 14, titleColor: HEX.ink }));
-howBox(s, "Bar chart (Unit I), one-way ANOVA on log bills, paired t-test (Unit IV)",
-  `Across 21 states: F(${asb.dfb}, ${asb.dfw}) = ${f(asb.F, 0)}, p ${pf(asb.p)}; state explains ${f(asb.eta2 * 100, 0)}% of the variation. Summer bills average ₹${f(I.t_summer_winter.mean_diff, 0)} a month more than winter (t = ${f(I.t_summer_winter.t, 1)}). Across 9 metro areas, F = ${f(I.anova_metro_bill.F, 1)}.`,
+howBox(s, "One-way ANOVA on log bills (Unit IV)",
+  `Across 21 states: F(${asb.dfb}, ${asb.dfw}) = ${f(asb.F, 0)}, p ${pf(asb.p)}; state explains ${f(asb.eta2 * 100, 0)}% of the variation. Across 9 metro areas, F = ${f(I.anova_metro_bill.F, 1)}.`,
   "The prediction layer needs state-level starting values for tariff, supply hours and appliance mix.");
 
-// 13 AC
-const ci = I.chi_income_ac, bz = I.bayes, bn = I.binom_ac_society, sl = I.ac_slots;
-s = slide("Results", "Air conditioners follow income and run at night");
-s.addChart(pres.charts.BAR, [{ name: "% owning an AC", labels: ["Lowest", "Low", "Middle", "High", "Highest"], values: ci.ac_rate.map(v => v * 100) }],
-  opts({ x: 0.6, y: 1.4, w: 3.3, h: 5.3, barDir: "col", chartColors: [HEX.blue], showLegend: false, showValue: true, dataLabelPosition: "outEnd", dataLabelFormatCode: "0.0", dataLabelFontSize: 11, dataLabelColor: HEX.ink, showTitle: true, title: "AC ownership by income (%)", titleFontSize: 13, titleColor: HEX.ink }));
-s.addChart(pres.charts.BAR, [{ name: "% of AC owners", labels: sl.labels, values: sl.count.map(c => c / 469 * 100) }],
-  opts({ x: 4.0, y: 1.4, w: 3.4, h: 5.3, barDir: "col", chartColors: [HEX.red], showLegend: false, showTitle: true, title: "When AC owners use it (% by slot)", titleFontSize: 13, titleColor: HEX.ink, catAxisLabelFontSize: 10 }));
-howBox(s, "Chi-square independence and goodness of fit; conditional probability, Bayes' theorem, binomial, normal approximation (Units II to IV)",
-  `Income × AC: χ² = ${f(ci.chi2, 0)}, p ${pf(ci.p)}. AC use is not spread evenly over the day (χ² = ${f(sl.chi2, 0)}). P(AC | bill over ₹1,500) = ${f(bz.p_ac_given_highbill * 100, 0)}% vs ${f(bz.p_ac * 100, 0)}% overall. In a 50-home city society: ${f(bn.mean, 1)} ± ${f(bn.sd, 1)} AC homes, P(5 or more) = ${f(bn.p_ge5, 2)}.`,
-  "A society's income mix gives a starting estimate of the evening peak before any meter data comes in.");
-
-// 14 concepts table
+// 14 concepts: only the turning points
 pres.addSection({ title: "Conclusion" });
-s = slide("Conclusion", "How each PAS concept helped the prediction layer");
-const CT = [["Descriptive statistics, histogram, box plot", "I", "Kept quantile (P10/P50/P90) forecasts"], ["Probability, Bayes' theorem", "II", "Estimate appliance mix from bills"],
-  ["Binomial distribution", "II", "Starting estimate of peak size and number of sellers"], ["Poisson distribution", "II", "Rejected, so outage days get a flag"],
-  ["Exponential distribution", "II", "Rejected; battery sized for long cuts"], ["Normal distribution, z-scores", "III", "|z| > 3 flags abnormal days"],
-  ["One-sample Z-test", "III", "Voltage added as a data-quality check"], ["Confidence intervals", "IV", "Planning number for a society"],
-  ["Paired t-test", "IV", "Removed the weekend boost"], ["Chi-square tests", "IV", "Income mix used as an input"],
-  ["One-way ANOVA", "IV", "Season and hour terms kept; one model for both cities"], ["Correlation and regression", "IV", "Chose the inputs: degrees above 24 °C, humidity, sunshine"]];
-s.addTable([["Concept", "Unit", "What it changed"].map(t => ({ text: t, options: { bold: true, color: HEX.mute, fontSize: 13 } }))].concat(CT.map(r => [{ text: r[0], options: { bold: true } }, r[1], r[2]])),
-  { x: 0.6, y: 1.35, w: 12.1, colW: [4.6, 0.9, 6.6], fontSize: 14, fontFace: "Calibri", color: HEX.ink, border: { type: "solid", pt: 0.5, color: "DDDDDD" }, rowH: 0.41, margin: [2, 6, 2, 6] });
+s = slide("Conclusion", "Five PAS concepts that changed the prediction layer");
+const CT = [["Descriptive statistics", "I", "Daily use is skewed: mean 8.4 kWh, median 5.9 kWh", "Kept quantile forecasts (P10, P50, P90)"],
+  ["Correlation and regression", "IV", "Heat above 24 °C explains 74% of daily use; six inputs reach R² 0.86", "Chose the inputs: heat above 24 °C, humidity, sunshine"],
+  ["Paired t-test", "IV", "No weekday vs weekend difference (p = 0.27)", "Removed the 22% weekend boost"],
+  ["One-way ANOVA", "IV", "Season, hour and state matter; city does not", "Evening storage focus, state-level starting values, one model for both cities"],
+  ["Poisson and exponential fit (χ²)", "II, IV", "Both power-cut models rejected", "Outage-day flag; battery sized for long cuts"]];
+s.addTable([["Concept", "Unit", "Turning point in the data", "Decision it changed"].map(t => ({ text: t, options: { bold: true, color: HEX.mute, fontSize: 14 } }))].concat(CT.map(r => [{ text: r[0], options: { bold: true, color: HEX.blue } }, r[1], r[2], r[3]])),
+  { x: 0.6, y: 1.5, w: 12.1, colW: [3.0, 0.8, 4.2, 4.1], fontSize: 16, fontFace: "Calibri", color: HEX.ink, border: { type: "solid", pt: 0.5, color: "DDDDDD" }, rowH: [0.5, 0.85, 0.85, 0.85, 0.85, 0.85], valign: "middle", margin: [4, 8, 4, 8] });
+text(s, "We left out concepts that only described the data and did not change a decision, such as Bayes' theorem, the binomial and the Z-test.", { x: 0.6, y: 6.45, w: 12.1, h: 0.4, fontSize: 13, color: HEX.mute });
 
 // 15 changes
 s = slide("Conclusion", "Changes we are making to the EDI prediction layer");
