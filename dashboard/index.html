@@ -1,3 +1,9 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Testing 12 household energy factors on real Indian smart-meter and survey data.">
 <title>Indian Household Power Tests</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,13 +64,45 @@ code{font-size:15px}
 @media print{body{font-size:13pt}.finding,section,header{break-inside:avoid}.finding{page-break-inside:avoid}a{color:inherit;text-decoration:none}}
 @media(max-width:860px){.top,.finding{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left;font-weight:600}}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.nav{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;align-items:center;gap:20px;min-height:56px}
+.brand{font-weight:700;color:var(--ink);text-decoration:none;white-space:nowrap;flex:none}
+.brand span{color:var(--a)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-left:auto}
+.links::-webkit-scrollbar{display:none}
+.links a{flex:none;padding:8px 12px;border-radius:6px;color:var(--mute);text-decoration:none;font-size:15px;font-weight:600;white-space:nowrap}
+.links a:hover{color:var(--ink);background:#f4f4f4}
+.links a.on{color:var(--a);background:var(--shade)}
+a:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+header.hero{background:linear-gradient(180deg,var(--shade),#fff 85%);padding-block:56px 40px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 4px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--a)}
+.btn.p{background:var(--a);color:#fff}.btn.s{color:var(--a);background:#fff}
+footer.site{background:#13161c;color:#c9ced6;padding-block:36px;font-size:15px}
+footer.site a{color:#8fb8ff}footer.site b{color:#fff}
+footer.site .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;border-top:1px solid #2a2f38;margin-top:20px;padding-top:16px}
+.totop{position:fixed;right:16px;bottom:16px;width:44px;height:44px;border-radius:50%;background:var(--a);color:#fff;display:grid;place-items:center;text-decoration:none;font-size:20px;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.totop.show{opacity:1;pointer-events:auto}
+@media(max-width:600px){.nav .wrap{flex-direction:column;align-items:stretch;gap:0;padding-top:8px}.links{margin-left:0}header.hero{padding-top:32px}}
+@media print{.nav,.totop{display:none}footer.site{background:none;color:inherit}}
 </style>
+</head>
+<body>
+<nav class="nav" aria-label="Sections"><div class="wrap">
+ <a class="brand" href="#top">PAS <span>×</span> EDI</a>
+ <div class="links">
+  <a href="#factors">Factors</a><a href="#results">Results</a><a href="#concepts">Concepts</a><a href="#tests-table">All tests</a><a href="#changes">Changes</a><a href="#data">Data</a>
+ </div>
+</div></nav>
 
-<header><div class="wrap top">
+<header class="hero" id="top"><div class="wrap top">
  <div>
   <h1>What drives electricity use in Indian homes</h1>
   <p>We tested 12 factors that the EDI prediction layer depends on, using real data: 21.4 million smart-meter readings from 84 homes in Mathura and Bareilly (2019 to 2021), and a survey of 14,851 households across 21 states.</p>
   <p>In short: temperature matters most, weekends don't matter at all, demand peaks late at night, and power cuts are far less regular than a textbook model assumes.</p>
+  <div class="cta"><a class="btn p" href="#results">See the results</a><a class="btn s" href="#changes">What we changed</a></div>
   <div class="nums" id="nums"></div>
  </div>
  <div>
@@ -75,39 +113,44 @@ code{font-size:15px}
  </div>
 </div></header>
 
-<section><div class="wrap">
+<main>
+<section id="factors"><div class="wrap">
  <h2>The 12 factors and what we found</h2>
  <p>Each factor is either an input to the forecaster (<code>src/forecast.py</code>) or something the simulated data in <code>src/datagen.py</code> assumes.</p>
  <div class="scroll"><table class="stack" id="ptab"><thead><tr><th>#</th><th>Factor</th><th>Source</th><th>Result</th><th>Change to the prediction layer</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section><div class="wrap">
+<section id="results"><div class="wrap">
  <h2>Results</h2>
  <div id="tests"></div>
 </div></section>
 
-<section><div class="wrap">
+<section id="concepts"><div class="wrap">
  <h2>The PAS concepts that changed the prediction layer</h2>
  <p>We kept only the five concepts that changed a decision in the prediction layer. Each one is a turning point in the project.</p>
  <div class="scroll"><table class="stack" id="ctab"><thead><tr><th>Concept</th><th>Unit</th><th>How we used it</th><th>What it changed in the prediction layer</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section><div class="wrap">
+<section id="tests-table"><div class="wrap">
  <h2>All tests in one table</h2>
  <p>Significance level α = 0.05 throughout. With this much data, even tiny differences come out significant, so read the effect size alongside the p-value.</p>
  <div class="scroll"><table class="stack" id="summary"><thead><tr><th>#</th><th>Test</th><th>Null hypothesis</th><th class="r">Statistic</th><th class="r">p-value</th><th>Decision</th><th>Effect size</th></tr></thead><tbody></tbody></table></div>
 </div></section>
 
-<section><div class="wrap">
+<section id="changes"><div class="wrap">
  <h2>Changes we are making to the EDI prediction layer</h2>
  <ol class="plain" id="recs"></ol>
 </div></section>
 
-<section><div class="wrap foot">
+</main>
+<footer class="site" id="data"><div class="wrap">
+ <h2 style="color:#fff">Data and methods</h2>
  <p><b>Data.</b> CEEW, <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH">smart meter data from Mathura and Bareilly</a>: 3-minute readings, May 2019 to October 2021. CEEW and ISEP, <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/U8NYUP">India Residential Energy Survey 2020</a>. Hourly weather from the <a href="https://open-meteo.com/">Open-Meteo</a> archive.</p>
  <p><b>Cleaning.</b> Every table was checked for duplicates, impossible values and missing readings, then sorted by date. A day counts as complete if it has at least 440 of its 480 readings. A reading counts as a power cut when the voltage is 50 V or less. Survey "don't know" answers and zero bills were treated as missing. The full log is in <code>data/clean/CLEANING_LOG.md</code>.</p>
  <p><b>Solar estimate.</b> Neither dataset includes rooftop solar meters. Solar output is estimated as daily irradiance × 0.78 per kW of panels.</p>
-</div></section>
+ <div class="row"><span>PAS course project for the EDI P2P solar-trading platform.</span><a href="#top">Back to top ↑</a></div>
+</div></footer>
+<a class="totop" id="totop" href="#top" aria-label="Back to top">↑</a>
 
 <script>
 {
@@ -272,4 +315,11 @@ bars('c-t',['Weekday','Weekend','May 2019','May 2020'],[{v:[tw.weekday,tw.weeken
 bars('c-pois',['0','1','2','3','4','5','6','7','8+'],[{v:po.obs,c:'var(--a)'},{v:po.exp,c:'#c9c9c9'}],{yl:'days',yf:kf,xl:'cuts in a day'});
 bars('c-exp',['≤6 m','6–15','15–30','30–60','1–2 h','2–4 h','4–8 h','8–24 h'],[{v:ex.obs,c:'var(--a)'},{v:ex.exp,c:'#c9c9c9'}],{yl:'cuts',yf:kf});
 }
+
+{const L=[...document.querySelectorAll('.links a')],tt=document.getElementById('totop');
+const secs=L.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const upd=()=>{const y=scrollY+90;let cur=null;for(const s of secs)if(s.offsetTop<=y)cur=s;if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1];L.forEach(a=>a.classList.toggle('on',cur&&a.getAttribute('href')==='#'+cur.id));tt.classList.toggle('show',scrollY>600)};
+addEventListener('scroll',upd,{passive:true});upd();}
 </script>
+</body>
+</html>
