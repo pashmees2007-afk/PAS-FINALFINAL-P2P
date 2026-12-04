@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Interactive statistics lab on real Indian household electricity data: filter, test hypotheses and forecast live.">
+<title>PAS Live Energy Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav class="nav" aria-label="Views"><div class="wrap">
+ <a class="brand" href="#explore">PAS <span>×</span> EDI <small>LIVE</small></a>
+ <div class="tabs">
+  <a href="#explore">Explore</a><a href="#lab">Hypothesis lab</a><a href="#forecast">Forecast</a><a href="#survey">Survey by state</a><a href="#cuts">Power cuts</a><a href="#data">Data</a>
+ </div>
+</div></nav>
+
+<div id="filters" class="filters" hidden><div class="wrap fbar">
+ <div class="fg"><span class="fl">City</span><div class="seg" id="f-city"><button data-v="All">Both</button><button data-v="Mathura">Mathura</button><button data-v="Bareilly">Bareilly</button></div></div>
+ <div class="fg"><span class="fl">Season</span><div class="chips" id="f-season"></div></div>
+ <div class="fg"><span class="fl">From</span><select id="f-from" aria-label="From month"></select><span class="fl">to</span><select id="f-to" aria-label="To month"></select></div>
+ <div class="fg"><span class="fl">Home</span><select id="f-meter" aria-label="Home"></select></div>
+ <label class="ck"><input type="checkbox" id="f-lock"> Leave out 2020 lockdown</label>
+ <button class="ghost" id="f-reset">Reset</button>
+ <span class="count" id="f-count"></span>
+</div></div>
+
+<main>
+<div id="loading" class="wrap loading">
+ <h1>Loading the real data</h1>
+ <p class="lede">44,548 home-days of smart-meter readings, 14,851 survey households and hourly weather. Every chart and test is computed from these in your browser.</p>
+ <div class="prog"><span id="pbar"></span></div>
+ <p class="cap" id="ptext">Starting…</p>
+</div>
+<div class="wrap"><div id="nodata" class="nodata" hidden>Too few days match these filters. Widen the dates, add a season or choose “All homes”.</div></div>
+
+<section class="view" id="v-explore" hidden><div class="wrap">
+ <h1 id="ex-title"></h1>
+ <p class="lede" id="ex-lede"></p>
+ <div class="kpis" id="ex-kpis"></div>
+ <div class="card">
+  <div class="ch"><h3>Daily use over time, average home</h3><label class="ck"><input type="checkbox" id="ex-smooth" checked> 7-day average</label></div>
+  <div class="chart tall" id="ex-ts"></div>
+  <div class="key"><span><i style="background:var(--a)"></i>kWh per home per day (left axis)</span><span><i style="background:var(--b)"></i>Mean temperature, °C (right axis)</span></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>How daily use is spread</h3><div class="chart" id="ex-hist"></div><p class="cap" id="ex-hist-cap"></p></div>
+  <div class="card"><h3>Average home, hour by hour</h3><div class="chart" id="ex-prof"></div><p class="cap">Average kW drawn in each hour over the whole study period, for the city or home chosen. Shaded: 10 AM to 4 PM, when rooftop solar produces most.</p></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>Day of the week</h3><div class="bars" id="ex-dow"></div><p class="cap" id="ex-dow-cap"></p></div>
+  <div class="card"><h3>Temperature and use</h3><div class="chart" id="ex-sc"></div><p class="cap" id="ex-sc-cap"></p></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-lab" hidden><div class="wrap">
+ <h1>Hypothesis lab</h1>
+ <p class="lede">Pick a test and a significance level. Change the filters above and the test runs again on the new sample, with the statistic, p-value and decision worked out on the spot.</p>
+ <div class="lab">
+  <aside class="card">
+   <h3>Test</h3><div class="radios" id="lab-tests"></div>
+   <h3>Significance level α</h3>
+   <div class="seg" id="lab-alpha"><button data-v="0.01">0.01</button><button data-v="0.05">0.05</button><button data-v="0.1">0.10</button></div>
+   <div id="lab-opts"></div>
+  </aside>
+  <div>
+   <div id="lab-verdict" class="verdict"></div>
+   <div class="grid2">
+    <div class="card"><h3>Hypotheses and working</h3><div id="lab-table"></div></div>
+    <div class="card"><h3 id="lab-dist-t">Sampling distribution under H₀</h3><div class="chart" id="lab-dist"></div><p class="cap" id="lab-dist-cap"></p></div>
+   </div>
+   <div class="card"><h3 id="lab-sup-t"></h3><div id="lab-sup"></div><p class="cap" id="lab-sup-cap"></p></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="view" id="v-forecast" hidden><div class="wrap">
+ <h1>Forecast playground</h1>
+ <p class="lede">A multiple regression is fitted live to the days chosen in the filters. Set tomorrow’s weather and a rooftop panel size to see what the model predicts for one home, and what that means for P2P trading.</p>
+ <div class="fc">
+  <div class="card">
+   <h3>Tomorrow’s conditions</h3>
+   <div class="sl"><div class="row"><label for="fc-t">Mean temperature</label><output id="fc-t-o"></output></div><input type="range" id="fc-t" min="5" max="42" step="0.5"></div>
+   <div class="sl"><div class="row"><label for="fc-rh">Humidity</label><output id="fc-rh-o"></output></div><input type="range" id="fc-rh" min="10" max="100" step="1"></div>
+   <div class="sl"><div class="row"><label for="fc-ghi">Sunshine (irradiance)</label><output id="fc-ghi-o"></output></div><input type="range" id="fc-ghi" min="0.5" max="8" step="0.1"></div>
+   <div class="sl"><div class="row"><label for="fc-kw">Rooftop panels</label><output id="fc-kw-o"></output></div><input type="range" id="fc-kw" min="0" max="5" step="0.5"></div>
+   <label class="ck"><input type="checkbox" id="fc-wk"> It is a weekend</label>
+   <div class="opt"><label for="fc-preset">Presets</label><select id="fc-preset"><option value="">Choose a day…</option><option value="32,55,6.2">Hot humid June day</option><option value="30,82,3.5">Cloudy monsoon day</option><option value="24,60,5">Mild October day</option><option value="13,75,3.2">Cold January day</option></select></div>
+  </div>
+  <div class="card" id="fc-out"></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3>Prediction across temperature</h3><div class="chart" id="fc-curve"></div><div class="key"><span><i style="background:var(--a)"></i>Average home</span><span><i style="background:var(--shade);height:10px"></i>P10 to P90 across homes</span><span><i style="background:var(--b)"></i>Your setting</span></div></div>
+  <div class="card"><h3>Fitted model</h3><div id="fc-coef"></div></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-survey" hidden><div class="wrap">
+ <h1 id="sv-h"></h1>
+ <p class="lede">India Residential Energy Survey 2020, grid-connected households. Choose what to compare, then click a state to see its households in detail.</p>
+ <div class="sbar">
+  <div class="fg"><span class="fl">Show</span><select id="sv-metric" aria-label="Measure"></select></div>
+  <div class="fg"><span class="fl">Area</span><div class="seg" id="sv-area"><button data-v="all">All</button><button data-v="urban">Urban</button><button data-v="rural">Rural</button></div></div>
+  <div class="fg"><span class="fl">Sort</span><div class="seg" id="sv-sort"><button data-v="value">By value</button><button data-v="name">A–Z</button></div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h3 id="sv-title"></h3><div class="srows" id="sv-bars"></div></div>
+  <div class="card" id="sv-detail"></div>
+ </div>
+</div></section>
+
+<section class="view" id="v-cuts" hidden><div class="wrap">
+ <h1 id="ct-h"></h1>
+ <p class="lede">A power cut is a 3-minute reading at 50 V or less. These charts follow the filters above.</p>
+ <div class="kpis" id="ct-kpis"></div>
+ <div class="grid2">
+  <div class="card"><h3>Cuts per home per day: observed vs Poisson</h3><div class="chart" id="ct-pois"></div><div class="key"><span><i style="background:var(--a)"></i>Observed</span><span><i style="background:var(--b)"></i>Poisson with the same mean</span></div></div>
+  <div class="card"><div class="ch"><h3>How long cuts last</h3><label class="ck"><input type="checkbox" id="ct-gaps"> Include offline gaps</label></div><div class="chart" id="ct-dur"></div><div class="key"><span><i style="background:var(--a)"></i>Observed share</span><span><i style="background:var(--b)"></i>Exponential with the same mean</span></div><p class="cap" id="ct-dur-cap"></p></div>
+ </div>
+ <div class="card"><h3>Minutes without power per home per day, by month</h3><div class="chart" id="ct-month"></div></div>
+</div></section>
+
+<section class="view" id="v-data" hidden><div class="wrap">
+ <h1>The data behind it</h1>
+ <p class="lede">Every complete home-day that matches the filters above, joined to that day’s weather. Click a column to sort.</p>
+ <div class="tbar"><input type="search" id="dt-q" placeholder="Search a home (MH01) or a date (2020-06)" aria-label="Search rows"><button class="ghost" id="dt-copy">Copy rows as CSV</button><span class="cap" id="dt-info"></span></div>
+ <div class="scroll"><table class="dt" id="dt-table"></table></div>
+ <div class="pager"><button class="ghost" id="dt-prev">Previous</button><span id="dt-page"></span><button class="ghost" id="dt-next">Next</button></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+ <p><b>Data.</b> CEEW <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/GOCHJH">smart meter data, Mathura and Bareilly</a> (3-minute readings, May 2019 to Oct 2021); CEEW and ISEP <a href="https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/U8NYUP">India Residential Energy Survey 2020</a>; <a href="https://open-meteo.com/">Open-Meteo</a> weather. Only complete days (at least 440 of 480 readings) are used. Solar output is estimated as irradiance × 0.78 per kW of panels.</p>
+ <p>PAS course project for the EDI P2P solar-trading platform. All statistics are computed live in the browser.</p>
+</div></footer>
+<div class="tip" id="tip" role="tooltip"></div>
+<script src="app.js"></script>
+</body>
+</html>
